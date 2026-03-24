@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发布商品 - 校园二手交易平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #667eea;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .page-header {
+            color: white;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .image-upload {
+            border: 2px dashed #e0e0e0;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .image-upload:hover {
+            border-color: #667eea;
+        }
+
+        .image-upload-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">🏫 校园二手交易平台</div>
+        <div class="nav-links">
+            <a href="/">首页</a>
+            <a href="/products/">商品列表</a>
+            <a href="/products/create/">发布商品</a>
+            {% if user.is_authenticated %}
+                <a href="/logout/" class="btn btn-primary">退出</a>
+            {% else %}
+                <a href="/login/" class="btn btn-primary">登录</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>发布商品</h1>
+            <p>填写商品信息，让闲置物品找到新主人</p>
+        </div>
+
+        <div class="form-container">
+            {% if error %}
+                <div class="error-message">{{ error }}</div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="title">商品标题 *</label>
+                    <input type="text" id="title" name="title" required placeholder="给商品起个吸引人的标题">
+                </div>
+
+                <div class="form-group">
+                    <label for="description">商品描述 *</label>
+                    <textarea id="description" name="description" required placeholder="详细描述商品的品牌、型号、使用情况等信息..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="price">价格（元）*</label>
+                        <input type="number" id="price" name="price" step="0.01" required placeholder="请输入价格">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">分类 *</label>
+                        <select id="category" name="category" required>
+                            <option value="">选择分类</option>
+                            <option value="1">书籍教材</option>
+                            <option value="2">电子设备</option>
+                            <option value="3">交通工具</option>
+                            <option value="4">生活用品</option>
+                            <option value="5">服装鞋帽</option>
+                            <option value="6">游戏娱乐</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="condition">成色 *</label>
+                        <select id="condition" name="condition" required>
+                            <option value="">选择成色</option>
+                            <option value="new">全新</option>
+                            <option value="like_new">九成新</option>
+                            <option value="good">八成新</option>
+                            <option value="fair">七成新</option>
+                            <option value="poor">六成新以下</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">交易地点 *</label>
+                        <input type="text" id="location" name="location" required placeholder="例如：图书馆门口">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>商品图片</label>
+                    <div class="image-upload" onclick="document.getElementById('image').click()">
+                        <div class="image-upload-icon">📷</div>
+                        <p>点击上传商品图片</p>
+                        <p style="color: #999; font-size: 14px; margin-top: 5px;">支持 JPG、PNG 格式</p>
+                        <input type="file" id="image" name="image" accept="image/*" style="display: none;">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">发布商品</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

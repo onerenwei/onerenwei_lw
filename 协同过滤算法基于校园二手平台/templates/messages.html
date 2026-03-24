@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>消息中心 - 校园二手交易平台</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <a href="{% url 'home' %}">校园二手市场</a>
+            </div>
+            <div class="navbar-menu">
+                <a href="{% url 'home' %}">首页</a>
+                <a href="{% url 'product_list' %}">商品列表</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'create_product' %}">发布商品</a>
+                    <a href="{% url 'favorites' %}">我的收藏</a>
+                    <a href="{% url 'my_products' %}">我的商品</a>
+                    <a href="{% url 'messages' %}">消息</a>
+                    <a href="{% url 'profile' %}">个人中心</a>
+                    <a href="{% url 'logout' %}">退出</a>
+                {% else %}
+                    <a href="{% url 'login' %}">登录</a>
+                    <a href="{% url 'register' %}">注册</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <h1 style="color: white; text-align: center; margin-bottom: 40px;">消息中心</h1>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+                <!-- 收到的消息 -->
+                <div style="background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+                    <h2 style="margin-bottom: 20px; color: #333;">收到的消息</h2>
+                    
+                    {% if received_messages %}
+                        <div style="max-height: 600px; overflow-y: auto;">
+                            {% for message in received_messages %}
+                                <div style="background: {% if not message.is_read %}#f8f9fa{% else %}#ffffff{% endif %}; padding: 20px; border-radius: 10px; margin-bottom: 15px; border-left: 4px solid {% if not message.is_read %}#667eea{% else %}#e0e0e0{% endif %};">
+                                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                                        <div>
+                                            <strong style="color: #333;">{{ message.sender.username }}</strong>
+                                            <span style="color: #999; font-size: 14px; margin-left: 10px;">{{ message.created_at|date:"Y-m-d H:i" }}</span>
+                                        </div>
+                                        {% if not message.is_read %}
+                                            <span style="background: #667eea; color: white; padding: 2px 8px; border-radius: 10px; font-size: 12px;">未读</span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <p style="margin-bottom: 10px; line-height: 1.5; color: #666;">{{ message.content }}</p>
+                                    
+                                    {% if message.product %}
+                                        <div style="background: #f8f9fa; padding: 10px; border-radius: 8px; margin-top: 10px;">
+                                            <p style="font-size: 14px; color: #666;">关于商品：<a href="{% url 'product_detail' message.product.id %}" style="color: #667eea; text-decoration: none;">{{ message.product.title }}</a></p>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    {% if not message.is_read %}
+                                        <button onclick="markAsRead({{ message.id }})" style="margin-top: 10px; padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">标记为已读</button>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="text-align: center; color: #999; padding: 40px 0;">暂无收到的消息</p>
+                    {% endif %}
+                </div>
+                
+                <!-- 发送的消息 -->
+                <div style="background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+                    <h2 style="margin-bottom: 20px; color: #333;">发送的消息</h2>
+                    
+                    {% if sent_messages %}
+                        <div style="max-height: 600px; overflow-y: auto;">
+                            {% for message in sent_messages %}
+                                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 15px; border-left: 4px solid #e0e0e0;">
+                                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                                        <div>
+                                            <strong style="color: #333;">发送给：{{ message.receiver.username }}</strong>
+                                            <span style="color: #999; font-size: 14px; margin-left: 10px;">{{ message.created_at|date:"Y-m-d H:i" }}</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <p style="margin-bottom: 10px; line-height: 1.5; color: #666;">{{ message.content }}</p>
+                                    
+                                    {% if message.product %}
+                                        <div style="background: #ffffff; padding: 10px; border-radius: 8px; margin-top: 10px;">
+                                            <p style="font-size: 14px; color: #666;">关于商品：<a href="{% url 'product_detail' message.product.id %}" style="color: #667eea; text-decoration: none;">{{ message.product.title }}</a></p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="text-align: center; color: #999; padding: 40px 0;">暂无发送的消息</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 校园二手交易平台. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function markAsRead(messageId) {
+            fetch(`/messages/${messageId}/read/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('操作失败，请稍后重试');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('操作失败，请稍后重试');
+            });
+        }
+    </script>
+</body>
+</html>

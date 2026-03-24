@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的商品 - 校园二手交易平台</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <a href="{% url 'home' %}">校园二手市场</a>
+            </div>
+            <div class="navbar-menu">
+                <a href="{% url 'home' %}">首页</a>
+                <a href="{% url 'product_list' %}">商品列表</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'create_product' %}">发布商品</a>
+                    <a href="{% url 'favorites' %}">我的收藏</a>
+                    <a href="{% url 'my_products' %}">我的商品</a>
+                    <a href="{% url 'messages' %}">消息</a>
+                    <a href="{% url 'profile' %}">个人中心</a>
+                    <a href="{% url 'logout' %}">退出</a>
+                {% else %}
+                    <a href="{% url 'login' %}">登录</a>
+                    <a href="{% url 'register' %}">注册</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <h1 style="color: white; text-align: center; margin-bottom: 40px;">我的商品</h1>
+            
+            {% if page_obj.object_list %}
+                <div class="products-grid">
+                    {% for product in page_obj.object_list %}
+                        <div class="product-card">
+                            <a href="{% url 'product_detail' product.id %}">
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" alt="{{ product.title }}" class="product-image">
+                                {% else %}
+                                    <div class="product-placeholder">📦</div>
+                                {% endif %}
+                                <div class="product-info">
+                                    <h3 class="product-title">{{ product.title }}</h3>
+                                    <p class="product-price">¥{{ product.price }}</p>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                                        <span style="font-size: 12px; color: #666;">{{ product.get_condition_display }}</span>
+                                        <span style="font-size: 12px; color: {% if product.status == 'available' %}#4caf50{% else %}#999{% endif %};">{{ product.get_status_display }}</span>
+                                    </div>
+                                    <div style="display: flex; gap: 5px; margin-top: 10px;">
+                                        <a href="{% url 'edit_product' product.id %}" style="flex: 1; padding: 6px; background: #667eea; color: white; text-align: center; border-radius: 4px; font-size: 12px; text-decoration: none;">编辑</a>
+                                        <a href="{% url 'delete_product' product.id %}" style="flex: 1; padding: 6px; background: #c62828; color: white; text-align: center; border-radius: 4px; font-size: 12px; text-decoration: none;">删除</a>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- 分页 -->
+                {% if page_obj.paginator.num_pages > 1 %}
+                    <div style="display: flex; justify-content: center; margin-top: 40px; gap: 10px;">
+                        {% if page_obj.has_previous %}
+                            <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary">上一页</a>
+                        {% endif %}
+                        
+                        {% for num in page_obj.paginator.page_range %}
+                            <a href="?page={{ num }}" class="btn {% if page_obj.number == num %}btn-primary{% else %}btn-secondary{% endif %}">{{ num }}</a>
+                        {% endfor %}
+                        
+                        {% if page_obj.has_next %}
+                            <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary">下一页</a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% else %}
+                <div style="background: white; border-radius: 20px; padding: 60px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); text-align: center;">
+                    <h2 style="margin-bottom: 20px; color: #333;">暂无商品</h2>
+                    <p style="color: #666; margin-bottom: 30px;">发布你的第一个商品，开始交易吧！</p>
+                    <a href="{% url 'create_product' %}" class="btn btn-primary">发布商品</a>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 校园二手交易平台. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
